@@ -25,13 +25,19 @@ export default async function handler(req: any, res: any) {
         'Create a careful, executable task plan for this goal:',
         goal,
         'Return JSON with summary, steps [{label, detail}], and artifacts [{title, language, content}].',
-        'Do not claim to execute external actions. Clearly mark any step requiring credentials, paid services, physical devices, or user approval as blocked or requiring setup.',
+        'You may use isolated Python code execution for calculations and verification. This sandbox does not access the user device, shell, or external accounts.',
+      'Do not claim to execute external actions. Clearly mark any step requiring credentials, paid services, physical devices, or user approval as blocked or requiring setup.',
       ].join('\n\n'),
       store: false,
       stream: false,
-      ...(body.enableSearch === true && process.env.GEMINI_ENABLE_SEARCH === 'true' ? { tools: [{ type: 'google_search' }] } : {}),
+      tools: [
+        { type: 'code_execution' },
+        ...(body.enableSearch === true ? [{ type: 'url_context' }] : []),
+        ...(body.enableSearch === true && process.env.GEMINI_ENABLE_SEARCH === 'true' ? [{ type: 'google_search' }] : []),
+      ],
     } as Parameters<typeof ai.interactions.create>[0]);
     const raw = (interaction.output_text || '').trim();
+    const sources = (interaction.steps || []).flatMap((step: any) => (step?.content || []).flatMap((block: any) => (block?.annotations || []).filter((annotation: any) => annotation?.type === 'url_citation' && typeof annotation.url === 'string').map((annotation: any) => ({ url: annotation.url, title: annotation.title }))));
     const match = raw.match(/\{[\s\S]*\}/);
     let parsed: any = null;
     if (match) {
@@ -56,7 +62,7 @@ export default async function handler(req: any, res: any) {
       summary: String(parsed?.summary || raw || 'Plan generated.'),
       steps,
       artifacts,
-      sources: [],
+      sources,
       latencyMs: 0,
       createdAt: new Date().toISOString(),
       executionMode: 'planning-only',
