@@ -1587,7 +1587,7 @@ export default function App() {
                         }`}
                       >
                         <Globe className="w-3 h-3" />
-                        Web Search
+                        Link Research
                       </button>
                     </div>
                     <span className="font-mono text-slate-500 hidden sm:inline">
