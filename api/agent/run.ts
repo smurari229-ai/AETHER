@@ -19,7 +19,7 @@ export default async function handler(req: any, res: any) {
 
   try {
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-    const interaction = await ai.interactions.create({
+    const interaction: any = await ai.interactions.create({
       model: process.env.GEMINI_MODEL || 'gemini-helium',
       input: [
         'Create a careful, executable task plan for this goal:',
