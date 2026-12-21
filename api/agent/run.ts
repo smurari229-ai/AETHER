@@ -29,7 +29,7 @@ export default async function handler(req: any, res: any) {
       ].join('\n\n'),
       store: false,
       stream: false,
-      ...(body.enableSearch === true ? { tools: [{ type: 'google_search' }] } : {}),
+      ...(body.enableSearch === true && process.env.GEMINI_ENABLE_SEARCH === 'true' ? { tools: [{ type: 'google_search' }] } : {}),
     } as Parameters<typeof ai.interactions.create>[0]);
     const raw = (interaction.output_text || '').trim();
     const match = raw.match(/\{[\s\S]*\}/);
