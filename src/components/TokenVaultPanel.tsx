@@ -185,11 +185,11 @@ export function TokenVaultPanel({
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => void handleTestToken(tok)}
+                      onClick={() => setTestResult({ tokenId: tok.id, ok: false, text: 'Server-side token verification is not configured.' })}
                       className="flex items-center gap-1 px-2.5 py-1 text-[11px] font-mono border border-cyan-500/40 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/20"
                     >
                       <Play className="w-3 h-3" />
-                      Test
+                      Test (unavailable)
                     </button>
                     <button
                       type="button"
