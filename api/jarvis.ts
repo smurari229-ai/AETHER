@@ -155,7 +155,7 @@ export default async function handler(req: any, res: any) {
       ...localTools,
     ];
     const startedAt = Date.now();
-    const interaction = await ai.interactions.create({
+    const interaction: any = await ai.interactions.create({
       model: MODEL,
       input,
       system_instruction: systemInstruction,
