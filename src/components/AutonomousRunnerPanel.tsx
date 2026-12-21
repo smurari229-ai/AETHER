@@ -111,7 +111,7 @@ export function AutonomousRunnerPanel({
           }`}
         >
           <Globe className="w-3 h-3" />
-          Web Search {enableSearch ? 'On' : 'Off'}
+          Link Research {enableSearch ? 'On' : 'Off'}
         </button>
       </div>
 
@@ -127,7 +127,7 @@ export function AutonomousRunnerPanel({
             type="text"
             value={goal}
             onChange={(e) => setGoal(e.target.value)}
-            placeholder="Describe any task to plan and build automatically..."
+            placeholder="Describe any task to plan, analyze, and draft..."
             className="flex-1 px-3 py-2 text-xs bg-slate-950 border border-slate-700 text-slate-100 placeholder:text-slate-500 focus:border-cyan-400"
           />
           <button
