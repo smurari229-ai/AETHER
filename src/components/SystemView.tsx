@@ -199,7 +199,7 @@ export function SystemView({
 
       {activeTab === 'autonomy' && (
         <>
-      <div className="border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-[11px] font-mono text-amber-200">CURRENT CAPABILITIES: Gemini chat and task planning. Device control, external token authentication, persistent cloud memory, and OS-level automation are not connected.</div>
+      <div className="border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-[11px] font-mono text-amber-200">CONFIGURED CAPABILITIES (Gemini API key required): AI chat, task planning, and isolated Python sandbox. Physical-device control, external token authentication, persistent cloud memory, and OS-level automation are not connected.</div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Autonomy Permission Matrix */}
         <section className="hud-panel p-4 space-y-3">
