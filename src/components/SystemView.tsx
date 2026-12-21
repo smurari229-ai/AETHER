@@ -30,14 +30,14 @@ interface SystemViewProps {
 }
 
 const PERMISSION_META: Array<{ key: keyof PermissionMatrix; label: string; desc: string }> = [
-  { key: 'smartHome', label: 'Smart Home Control', desc: 'Allow AETHER to toggle lights, HVAC, locks, and devices.' },
-  { key: 'autonomousMacros', label: 'Autonomous Macros', desc: 'Allow multi-device scene execution (Focus, Night Lock, Eco).' },
+  { key: 'smartHome', label: 'Smart Home Control', desc: 'Allow local demo controls to change simulated device state only.' },
+  { key: 'autonomousMacros', label: 'Autonomous Macros', desc: 'Allow local simulated scenes; no physical devices are connected.' },
   { key: 'voiceInterface', label: 'Voice Interface', desc: 'Allow live microphone input and spoken audio output.' },
   { key: 'webSearch', label: 'Web Search Grounding', desc: 'Allow Cloud AGI to query live web citations.' },
   { key: 'codeEngine', label: 'Code Lab Engine', desc: 'Enable code generation, snippet vault, and sandbox preview.' },
   { key: 'selfLearning', label: 'Self-Learning Memory', desc: 'Allow recording new rules and mistake corrections.' },
-  { key: 'biometrics', label: 'Biometric Telemetry', desc: 'Share live sensor feed scenarios in AI reasoning context.' },
-  { key: 'systemAutonomy', label: 'System Config Autonomy', desc: 'Allow AI commands to switch hardware profile, accent, and voice.' },
+  { key: 'biometrics', label: 'Biometric Telemetry', desc: 'Share generated demo values; no live sensors are connected.' },
+  { key: 'systemAutonomy', label: 'System Config Autonomy', desc: 'Allow AI commands to change browser-side preferences only.' },
 ];
 
 export function SystemView({
@@ -199,6 +199,7 @@ export function SystemView({
 
       {activeTab === 'autonomy' && (
         <>
+      <div className="border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-[11px] font-mono text-amber-200">CURRENT CAPABILITIES: Gemini chat and task planning. Device control, external token authentication, persistent cloud memory, and OS-level automation are not connected.</div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Autonomy Permission Matrix */}
         <section className="hud-panel p-4 space-y-3">
