@@ -152,7 +152,7 @@ export default async function handler(req: any, res: any) {
     const input: any = [...history, { type: 'user_input', content: currentContent }];
     const localTools = buildLocalTools(permissions);
     const configuredTools = [
-      ...(body.enableSearch === true && permissions.webSearch === true ? [{ type: 'google_search' }] : []),
+      ...(body.enableSearch === true && permissions.webSearch === true && process.env.GEMINI_ENABLE_SEARCH === 'true' ? [{ type: 'google_search' }] : []),
       ...localTools,
     ];
     const startedAt = Date.now();
@@ -173,7 +173,7 @@ export default async function handler(req: any, res: any) {
       reply: interaction.output_text?.trim() || actionReply || 'I could not produce a text response. Please try again.',
       actions,
       sources: extractSources(steps),
-      trace: ['Gemini Interactions API response received.', ...trace, 'Accepted actions changed browser demo state only.'],
+      trace: ['Gemini Interactions API response received.', ...trace, ...(body.enableSearch === true && process.env.GEMINI_ENABLE_SEARCH !== 'true' ? ['Google Search grounding is disabled to protect the zero-cost setup.'] : []), 'Accepted actions changed browser demo state only.'],
       model: MODEL,
       latencyMs: Date.now() - startedAt,
     });
