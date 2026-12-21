@@ -19,6 +19,7 @@ export default async function handler(req: any, res: any) {
 
   try {
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+    const startedAt = Date.now();
     const interaction: any = await ai.interactions.create({
       model: process.env.GEMINI_MODEL || 'gemini-helium',
       input: [
@@ -63,7 +64,7 @@ export default async function handler(req: any, res: any) {
       steps,
       artifacts,
       sources,
-      latencyMs: 0,
+      latencyMs: Date.now() - startedAt,
       createdAt: new Date().toISOString(),
       executionMode: 'planning-only',
     });
