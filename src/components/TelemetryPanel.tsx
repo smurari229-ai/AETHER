@@ -214,6 +214,10 @@ export function TelemetryPanel({
           <span className={`font-mono text-xs ${co2Status.color}`}>● {co2Status.text}</span>
         </div>
 
+        <div className="text-[11px] font-mono text-slate-500 -mt-1.5">
+          Simulated environment model · no physical sensors connected
+        </div>
+
         <div className="grid grid-cols-2 gap-x-4 gap-y-3">
           <MetricCell label="Room Temp" value={environment.roomTemp.toFixed(1)} unit="°C" />
           <MetricCell label="Humidity" value={`${environment.humidity}`} unit="%" />
