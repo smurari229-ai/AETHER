@@ -80,10 +80,13 @@ export function SmartHomeView({
   return (
     <div className="space-y-4">
       <div className="hud-panel p-4 flex flex-wrap items-center justify-between gap-4">
+        <p className="w-full text-[11px] font-mono text-amber-300 border border-amber-500/30 bg-amber-500/5 px-3 py-2">
+          SIMULATION MODE — these controls change browser demo state only. No real locks, cameras, lights, MQTT broker, or Home Assistant instance is connected.
+        </p>
         <div>
           <h1 className="font-display text-lg font-semibold text-slate-100">Smart Home Matrix & IoT Bridge</h1>
           <p className="text-xs text-slate-400 mt-0.5">
-            {devices.filter((d) => d.isOn).length} active devices · {totalWatts} W estimated load · Ready for MQTT / Home Assistant / ESP32 integration
+            Local simulation only · {devices.filter((d) => d.isOn).length} simulated active nodes · {totalWatts} W estimated load
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
