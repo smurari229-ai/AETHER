@@ -594,9 +594,9 @@ export default function App() {
       return;
     }
 
-    const MAX_BYTES = 12 * 1024 * 1024;
+    const MAX_BYTES = 2.5 * 1024 * 1024;
     if (file.size > MAX_BYTES) {
-      setAttachmentError('File is too large. Maximum supported size is 12 MB.');
+      setAttachmentError('File is too large. Maximum supported size is 2.5 MB on this serverless deployment.');
       return;
     }
 
