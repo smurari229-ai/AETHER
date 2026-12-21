@@ -98,7 +98,7 @@ export function AutonomousRunnerPanel({
         <div>
           <h2 className="font-display text-sm font-semibold text-slate-100">Autonomous Task Runner</h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            Free-tier multi-step planner powered by <span className="font-mono text-cyan-300">gemini-helium</span> — breaks goals into verified steps, web research, and downloadable code artifacts.
+            AI planning and code-draft generator powered by <span className="font-mono text-cyan-300">gemini-helium</span>. It does not execute external tasks, deploy code, or control devices yet.
           </p>
         </div>
         <button
@@ -136,7 +136,7 @@ export function AutonomousRunnerPanel({
             className="flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold bg-cyan-500 text-slate-950 hover:bg-cyan-400 disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap"
           >
             <Play className="w-3.5 h-3.5" />
-            {isRunning ? 'Executing...' : 'Run Task'}
+            {isRunning ? 'Planning...' : 'Generate Plan'}
           </button>
         </div>
 
@@ -172,7 +172,7 @@ export function AutonomousRunnerPanel({
           </div>
 
           <div className="border-t border-slate-800/80 pt-3 space-y-1.5">
-            <div className="font-mono text-[10px] uppercase text-cyan-400">Execution Steps</div>
+            <div className="font-mono text-[10px] uppercase text-cyan-400">Planned Steps</div>
             {run.steps.map((s, i) => (
               <div key={i} className="text-xs flex gap-2">
                 <span className="font-mono text-emerald-400 shrink-0">{i + 1}.</span>
