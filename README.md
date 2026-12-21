@@ -9,6 +9,7 @@ AETHER is a browser-based AI assistant dashboard with Gemini chat, local demo co
 - AI provider: Google Gen AI SDK using the Gemini Interactions API.
 - Default model: `gemini-helium` (override with `GEMINI_MODEL`).
 - Required secret: `GEMINI_API_KEY` in Vercel Project Settings → Environment Variables.
+- Optional `GEMINI_ENABLE_SEARCH=true` enables Google Search grounding. It stays disabled by default to preserve the zero-cost setup.
 
 ## Local development
 
@@ -36,6 +37,10 @@ GitHub Actions runs the same type-check and production build on pushes to `main`
 - Chat actions can change only the local simulated UI state, subject to the in-app permission matrix.
 - Chat history and preferences are stored in browser localStorage. They are not shared cloud memory.
 - The deployment currently uses Vercel Authentication protection. Public access should remain disabled until rate limiting, user authentication, durable storage, and abuse protections are implemented.
+
+## Cost and data notes
+
+Gemini Helium has a free Standard tier with usage limits; paid rates apply after upgrading. Google states that Free-tier prompts and responses may be used to improve its products. Do not send passwords, API keys, customer records, or other sensitive information. Google Search grounding is disabled by default because it is not available on the Free tier.
 
 ## Security notes
 
