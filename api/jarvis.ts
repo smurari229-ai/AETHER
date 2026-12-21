@@ -157,6 +157,8 @@ export default async function handler(req: any, res: any) {
     const localTools = buildLocalTools(permissions);
     const configuredTools = [
       ...(body.enableSearch === true && permissions.webSearch === true && process.env.GEMINI_ENABLE_SEARCH === 'true' ? [{ type: 'google_search' }] : []),
+      ...(permissions.codeEngine === true ? [{ type: 'code_execution' }] : []),
+      ...(body.enableSearch === true && permissions.webSearch === true ? [{ type: 'url_context' }] : []),
       ...localTools,
     ];
     const startedAt = Date.now();
@@ -177,7 +179,7 @@ export default async function handler(req: any, res: any) {
       reply: interaction.output_text?.trim() || actionReply || 'I could not produce a text response. Please try again.',
       actions,
       sources: extractSources(steps),
-      trace: ['Gemini Interactions API response received.', ...trace, ...(body.enableSearch === true && process.env.GEMINI_ENABLE_SEARCH !== 'true' ? ['Google Search grounding is disabled to protect the zero-cost setup.'] : []), 'Accepted actions changed browser demo state only.'],
+      trace: ['Gemini Interactions API response received.', ...(permissions.codeEngine === true ? ['Isolated Python code execution is available; it cannot access the user device or its files.'] : []), ...trace, ...(body.enableSearch === true && permissions.webSearch === true ? ['URL context is enabled for URLs included in the prompt; general Google Search grounding remains disabled by default.'] : []), 'Accepted actions changed browser demo state only.'],
       model: MODEL,
       latencyMs: Date.now() - startedAt,
     });
