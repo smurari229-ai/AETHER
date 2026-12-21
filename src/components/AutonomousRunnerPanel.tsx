@@ -98,7 +98,7 @@ export function AutonomousRunnerPanel({
         <div>
           <h2 className="font-display text-sm font-semibold text-slate-100">Autonomous Task Runner</h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            AI planning and code-draft generator powered by <span className="font-mono text-cyan-300">gemini-helium</span>. It does not execute external tasks, deploy code, or control devices yet.
+            AI planning, code drafts, and isolated Python verification powered by <span className="font-mono text-cyan-300">gemini-helium</span>. It does not execute shell commands, deploy code, or control physical devices.
           </p>
         </div>
         <button
