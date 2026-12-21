@@ -39,6 +39,54 @@ function extractSources(steps: any[]) {
   return sources;
 }
 
+function buildLocalTools(permissions: any) {
+  const tools: any[] = [];
+  if (permissions?.smartHome === true) tools.push({ type: 'function', name: 'control_smart_device', description: 'Change browser-only simulated state of a registered demo device; never real hardware.', parameters: { type: 'object', properties: { deviceId: { type: 'string' }, isOn: { type: 'boolean' }, value: { type: 'number' }, mode: { type: 'string' }, locked: { type: 'boolean' } }, required: ['deviceId'] } });
+  if (permissions?.smartHome === true && permissions?.autonomousMacros === true) tools.push({ type: 'function', name: 'trigger_scene_macro', description: 'Apply a browser-only simulated scene.', parameters: { type: 'object', properties: { macro: { type: 'string', enum: ['focus', 'night_lock', 'movie', 'eco_save', 'all_off', 'diagnostics'] } }, required: ['macro'] } });
+  if (permissions?.selfLearning === true) tools.push({ type: 'function', name: 'record_learned_lesson', description: 'Save a browser-local preference or correction.', parameters: { type: 'object', properties: { category: { type: 'string' }, rule: { type: 'string' }, correctionFrom: { type: 'string' } }, required: ['category', 'rule'] } });
+  if (permissions?.biometrics === true) tools.push({ type: 'function', name: 'set_biometric_scenario', description: 'Change simulated biometric scenario only.', parameters: { type: 'object', properties: { scenario: { type: 'string', enum: ['resting', 'focused', 'active', 'stress'] } }, required: ['scenario'] } });
+  if (permissions?.systemAutonomy === true) tools.push({ type: 'function', name: 'update_system_setting', description: 'Change a browser-local setting only.', parameters: { type: 'object', properties: { setting: { type: 'string', enum: ['hardwareProfile', 'autoSpeak', 'hudAccent'] }, value: { type: 'string' } }, required: ['setting', 'value'] } });
+  return tools;
+}
+
+function validateLocalActions(calls: any[], body: any) {
+  const permissions = body.permissions || {};
+  const devices = Array.isArray(body.devices) ? body.devices : [];
+  const actions: any[] = [];
+  const trace: string[] = [];
+  for (const call of calls) {
+    const args = call?.arguments && typeof call.arguments === 'object' ? call.arguments : {};
+    let allowed = false;
+    let summary = 'Action blocked: invalid or unsupported local action.';
+    if (call.name === 'control_smart_device' && permissions.smartHome === true) {
+      const device = devices.find((item: any) => item?.id === args.deviceId);
+      allowed = Boolean(device) && (typeof args.isOn === 'boolean' || typeof args.value === 'number' || typeof args.mode === 'string' || typeof args.locked === 'boolean');
+      summary = allowed ? 'Simulated device update: ' + String(device.name || device.id) : 'Action blocked: device is not in the current local registry.';
+    } else if (call.name === 'trigger_scene_macro' && permissions.smartHome === true && permissions.autonomousMacros === true) {
+      allowed = ['focus', 'night_lock', 'movie', 'eco_save', 'all_off', 'diagnostics'].includes(String(args.macro));
+      summary = allowed ? 'Simulated scene: ' + String(args.macro) : summary;
+    } else if (call.name === 'record_learned_lesson' && permissions.selfLearning === true) {
+      allowed = typeof args.rule === 'string' && args.rule.trim().length > 0 && args.rule.length <= 1000;
+      summary = allowed ? 'Saved browser-local lesson: ' + args.rule.slice(0, 120) : summary;
+    } else if (call.name === 'set_biometric_scenario' && permissions.biometrics === true) {
+      allowed = ['resting', 'focused', 'active', 'stress'].includes(String(args.scenario));
+      summary = allowed ? 'Simulated biometric scenario: ' + String(args.scenario) : summary;
+    } else if (call.name === 'update_system_setting' && permissions.systemAutonomy === true) {
+      const valid = ['hardwareProfile', 'autoSpeak', 'hudAccent'].includes(String(args.setting));
+      const valueValid = args.setting !== 'hudAccent' || ['cyan', 'emerald', 'amber'].includes(String(args.value));
+      allowed = valid && valueValid && typeof args.value === 'string' && args.value.length <= 100;
+      summary = allowed ? 'Updated browser-local setting: ' + String(args.setting) : summary;
+    }
+    const safeArgs: Record<string, unknown> = {};
+    for (const key of ['deviceId', 'isOn', 'value', 'mode', 'locked', 'macro', 'category', 'rule', 'correctionFrom', 'scenario', 'setting', 'name']) {
+      if (args[key] !== undefined) safeArgs[key] = args[key];
+    }
+    actions.push({ tool: call.name, args: safeArgs, summary, allowed });
+    trace.push((allowed ? 'Applied local simulation: ' : 'Blocked: ') + summary);
+  }
+  return { actions, trace };
+}
+
 export default async function handler(req: any, res: any) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return jsonError(res, 405, 'Method not allowed.', 'METHOD_NOT_ALLOWED');
@@ -77,15 +125,22 @@ export default async function handler(req: any, res: any) {
     }));
 
   const language = detectLanguage(prompt);
+  const permissions = body.permissions || {};
+  const devices = Array.isArray(body.devices) ? body.devices : [];
+  const deviceSummary = devices.map((device: any) => ({ id: device.id, name: device.name, room: device.room, type: device.type, isOn: device.isOn, value: device.value, mode: device.mode, locked: device.locked }));
   const systemInstruction = [
     'You are AETHER, a capable and transparent AI assistant.',
     'Be helpful, reason carefully, and state uncertainty plainly.',
-    'You are currently running as a web application with no connected physical devices, no operating-system access, and no persistent server-side memory.',
-    'Never claim that smart-home devices, locks, cameras, files, external accounts, or real-world systems were changed. The current HUD device controls and sensor values are local simulations only.',
-    'Do not claim to have executed a plan, run code, deployed software, or accessed the user device unless a real tool result proves it.',
-    'Do not request or reveal API keys, passwords, or access tokens in chat.',
+    'You may use supplied local function tools only to change browser-side demo state. These tools never control physical hardware.',
+    'The Smart Home panel, device states, biometrics, and environmental readings are simulations.',
+    'There is no operating-system access, external-account access, durable cloud memory, or physical hardware connection.',
+    'Never claim to have executed a plan, run code, deployed software, or changed a real device unless a real tool result proves it.',
+    'Never ask for or reveal API keys, passwords, or access tokens.',
+    'Current simulated device registry: ' + JSON.stringify(deviceSummary),
+    'Current permission matrix: ' + JSON.stringify(permissions),
+    'Current saved lessons: ' + JSON.stringify(Array.isArray(body.learnedLessons) ? body.learnedLessons.slice(0, 30) : []),
     'Respond in ' + language + ' (match Roman Hinglish when appropriate).',
-  ].join('\n');
+  ].join('\\n');
 
   try {
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
@@ -94,23 +149,32 @@ export default async function handler(req: any, res: any) {
       ...(prompt ? [{ type: 'text', text: prompt }] : [{ type: 'text', text: 'Please analyze the attached file and explain its key details.' }]),
     ];
     const input: any = [...history, { type: 'user_input', content: currentContent }];
+    const localTools = buildLocalTools(permissions);
+    const configuredTools = [
+      ...(body.enableSearch === true && permissions.webSearch === true ? [{ type: 'google_search' }] : []),
+      ...localTools,
+    ];
+    const startedAt = Date.now();
     const interaction = await ai.interactions.create({
       model: MODEL,
       input,
       system_instruction: systemInstruction,
       store: false,
       stream: false,
-      ...(body.enableSearch === true ? { tools: [{ type: 'google_search' }] } : {}),
+      ...(configuredTools.length > 0 ? { tools: configuredTools } : {}),
     } as Parameters<typeof ai.interactions.create>[0]);
 
     const steps = (interaction as any).steps || [];
+    const functionCalls = steps.filter((step: any) => step?.type === 'function_call' && typeof step.name === 'string');
+    const { actions, trace } = validateLocalActions(functionCalls, body);
+    const actionReply = actions.filter((action: any) => action.allowed).map((action: any) => action.summary).join(' ');
     return res.status(200).json({
-      reply: interaction.output_text?.trim() || 'I could not produce a text response. Please try again.',
-      actions: [],
+      reply: interaction.output_text?.trim() || actionReply || 'I could not produce a text response. Please try again.',
+      actions,
       sources: extractSources(steps),
-      trace: ['Gemini Interactions API response received.', 'No physical-device or external-account action tools are connected.'],
+      trace: ['Gemini Interactions API response received.', ...trace, 'Accepted actions changed browser demo state only.'],
       model: MODEL,
-      latencyMs: 0,
+      latencyMs: Date.now() - startedAt,
     });
   } catch (error: any) {
     const status = typeof error?.status === 'number' && error.status >= 400 && error.status < 600 ? error.status : 502;
