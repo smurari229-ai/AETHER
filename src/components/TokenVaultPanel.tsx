@@ -170,7 +170,7 @@ export function TokenVaultPanel({
         ) : (
           tokens.map((tok) => {
             const revealed = Boolean(revealedIds[tok.id]);
-            const curlSnippet = `curl -H "Authorization: Bearer ${tok.token}" ${origin}/api/external/status`;
+            const curlSnippet = 'Server-side token authentication is not configured in this deployment.';
             const isTestedHere = testResult?.tokenId === tok.id;
             return (
               <div key={tok.id} className="hud-panel p-4 space-y-2.5">
@@ -239,7 +239,7 @@ export function TokenVaultPanel({
                     className="flex items-center gap-1 text-[11px] text-slate-300 hover:text-cyan-200"
                   >
                     {copiedKey === `curl-${tok.id}` ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-                    cURL
+                    Info
                   </button>
                 </div>
 
