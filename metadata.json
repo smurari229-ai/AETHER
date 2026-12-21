@@ -1,0 +1,6 @@
+{
+  "name": "AETHER — Autonomous AI HUD",
+  "description": "Futuristic neon AGI command center with Hinglish & English voice interface, smart home device automation, real-time biometric and environmental monitoring, self-learning memory, coding workbench, offline local engine, and full autonomy controls.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
