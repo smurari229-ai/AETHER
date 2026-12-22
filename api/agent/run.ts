@@ -1,4 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
+import { requireUser } from '../_lib/auth';
 
 function getBody(req: any): Record<string, any> {
   if (req.body && typeof req.body === 'object') return req.body;
@@ -11,6 +12,9 @@ function getBody(req: any): Record<string, any> {
 export default async function handler(req: any, res: any) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed.' });
+  const user = await requireUser(req, res);
+  if (!user) return;
+
   const body = getBody(req);
   const goal = typeof body.goal === 'string' ? body.goal.trim() : '';
   if (!goal) return res.status(400).json({ error: 'Task goal is required.' });

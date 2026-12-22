@@ -1,4 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
+import { requireUser } from './_lib/auth';
 
 const MODEL = process.env.GEMINI_MODEL || 'gemini-helium';
 const MAX_PROMPT_CHARS = 20_000;
@@ -90,6 +91,9 @@ function validateLocalActions(calls: any[], body: any) {
 export default async function handler(req: any, res: any) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return jsonError(res, 405, 'Method not allowed.', 'METHOD_NOT_ALLOWED');
+
+  const user = await requireUser(req, res);
+  if (!user) return;
 
   const body = getBody(req);
   const prompt = typeof body.prompt === 'string' ? body.prompt.trim() : '';

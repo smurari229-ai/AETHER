@@ -7,3 +7,12 @@ if (!authUrl) {
 }
 
 export const authClient = createAuthClient(authUrl || '');
+
+export async function getAuthToken(): Promise<string> {
+  const result = await authClient.token();
+  const token = result.data?.token;
+  if (result.error || !token) {
+    throw new Error(result.error?.message || 'Your secure session could not be refreshed. Please sign in again.');
+  }
+  return token;
+}

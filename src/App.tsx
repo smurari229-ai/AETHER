@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { CodeLabView } from './components/CodeLabView';
+import { getAuthToken } from './auth';
 import { MarkdownMessage } from './components/MarkdownMessage';
 import { MemoryView } from './components/MemoryView';
 import { RightControlRail } from './components/RightControlRail';
@@ -714,7 +715,7 @@ export default function App() {
 
         const resp = await fetch('/api/jarvis', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await getAuthToken()}` },
           body: JSON.stringify({
             prompt: displayPrompt,
             history,
@@ -938,7 +939,7 @@ export default function App() {
 
       const resp = await fetch('/api/jarvis', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await getAuthToken()}` },
         body: JSON.stringify({
           prompt: `Write clean, complete, production-ready ${language} code for: ${prompt}. Return the full code inside a single fenced \`\`\`${language} code block.`,
           devices,
