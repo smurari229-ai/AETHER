@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { authClient } from './auth';
+import { authClient } from '../auth';
 
 type SessionUser = { id: string; email: string; name?: string };
 type SessionResult = { data?: { session?: unknown; user?: SessionUser | null }; error?: { message?: string } | null };
