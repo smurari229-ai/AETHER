@@ -186,6 +186,11 @@ export default function App() {
   });
 
   const [messages, setMessages] = useState<ChatMessage[]>(() => loadSavedMessages());
+  const [cloudConversationId, setCloudConversationId] = useState<string>(() => {
+    try { return window.localStorage.getItem('aether_cloud_conversation_id') || window.crypto.randomUUID(); }
+    catch { return window.crypto.randomUUID(); }
+  });
+  const [cloudHistoryReady, setCloudHistoryReady] = useState(false);
   const [logs, setLogs] = useState<TransparencyLogEntry[]>([
     {
       id: 'init-log',
@@ -314,6 +319,60 @@ export default function App() {
       }
     }
   }, [messages]);
+
+  // Cloud history restore and secure persistence (local browser copy remains the fallback).
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const token = await getAuthToken();
+        const response = await fetch('/api/chat/history', { headers: { Authorization: `Bearer ${token}` } });
+        if (!response.ok) throw new Error(`History load failed (${response.status})`);
+        const data = await response.json() as { conversationId?: string | null; messages?: Array<{ role: 'user' | 'assistant'; text: string; timestamp?: string }> };
+        if (!active) return;
+        if (data.conversationId) {
+          setCloudConversationId(data.conversationId);
+          window.localStorage.setItem('aether_cloud_conversation_id', data.conversationId);
+        }
+        if (Array.isArray(data.messages) && data.messages.length > 0) {
+          setMessages(data.messages.map((message, index) => ({
+            id: `cloud-${index}-${Date.now()}`,
+            role: message.role,
+            text: message.text,
+            timestamp: message.timestamp || nowTime(),
+            engine: 'cloud',
+          })));
+        }
+      } catch (error) {
+        console.warn('[AETHER] Cloud history unavailable; keeping browser history.', error);
+      } finally {
+        if (active) setCloudHistoryReady(true);
+      }
+    })();
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!cloudHistoryReady) return;
+    const timer = window.setTimeout(async () => {
+      try {
+        const token = await getAuthToken();
+        const recent = messages
+          .filter((message) => message.role === 'user' || message.role === 'assistant')
+          .slice(-20)
+          .map((message) => ({ role: message.role, text: message.text.slice(0, 12_000), timestamp: message.timestamp }));
+        const response = await fetch('/api/chat/history', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ conversationId: cloudConversationId, messages: recent }),
+        });
+        if (!response.ok) throw new Error(`History save failed (${response.status})`);
+      } catch (error) {
+        console.warn('[AETHER] Cloud history save failed; browser history is retained.', error);
+      }
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [messages, cloudConversationId, cloudHistoryReady]);
 
   // Smooth live biometric & smart-home-coupled environmental telemetry loop
   useEffect(() => {
