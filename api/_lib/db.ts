@@ -2,11 +2,25 @@ import { Pool } from 'pg';
 
 const runtime = globalThis as typeof globalThis & { __aetherAppPool?: Pool };
 
+function normalizedDatabaseUrl(connectionString: string): string {
+  try {
+    const url = new URL(connectionString);
+    const mode = url.searchParams.get('sslmode');
+    if (mode && ['prefer', 'require', 'verify-ca'].includes(mode)) {
+      // Preserve pg-connection-string's current verify-full behavior without its deprecation warning.
+      url.searchParams.set('sslmode', 'verify-full');
+    }
+    return url.toString();
+  } catch {
+    return connectionString;
+  }
+}
+
 export function getAppPool(): Pool {
   if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is not configured.');
   if (!runtime.__aetherAppPool) {
     runtime.__aetherAppPool = new Pool({
-      connectionString: process.env.DATABASE_URL,
+      connectionString: normalizedDatabaseUrl(process.env.DATABASE_URL),
       max: 3,
       idleTimeoutMillis: 10_000,
       connectionTimeoutMillis: 4_000,

@@ -81,6 +81,15 @@ export default async function handler(req: any, res: any) {
         });
       }
 
+      const firstUserMessage = safeMessages.find((message) => message.role === 'user');
+      let conversationTitle = 'New conversation';
+      if (firstUserMessage) {
+        try {
+          const parsed = JSON.parse(firstUserMessage.content);
+          if (typeof parsed.text === 'string') conversationTitle = parsed.text.slice(0, 120);
+        } catch { /* keep the default title */ }
+      }
+
       const client = await pool.connect();
       try {
         await client.query('BEGIN');
@@ -88,12 +97,12 @@ export default async function handler(req: any, res: any) {
         if (exists.rowCount === 0) {
           await client.query(
             'INSERT INTO aether_conversations (id, user_id, title) VALUES ($1, $2, $3)',
-            [conversationId, userId, (safeMessages.find((m) => m.role === 'user')?.content || 'New conversation').slice(0, 180)],
+            [conversationId, userId, conversationTitle],
           );
         } else {
           await client.query(
             'UPDATE aether_conversations SET title = $3, updated_at = now() WHERE id = $1 AND user_id = $2',
-            [conversationId, userId, (safeMessages.find((m) => m.role === 'user')?.content || 'AETHER conversation').slice(0, 180)],
+            [conversationId, userId, conversationTitle],
           );
           await client.query('DELETE FROM aether_messages WHERE conversation_id = $1 AND user_id = $2', [conversationId, userId]);
         }

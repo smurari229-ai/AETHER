@@ -1,5 +1,19 @@
 import { Pool } from 'pg';
 
+function normalizedDatabaseUrl(connectionString: string): string {
+  try {
+    const url = new URL(connectionString);
+    const mode = url.searchParams.get('sslmode');
+    if (mode && ['prefer', 'require', 'verify-ca'].includes(mode)) {
+      // Preserve pg-connection-string's current verify-full behavior without its deprecation warning.
+      url.searchParams.set('sslmode', 'verify-full');
+    }
+    return url.toString();
+  } catch {
+    return connectionString;
+  }
+}
+
 const runtime = globalThis as typeof globalThis & { __aetherPgPool?: Pool };
 
 function getPool(): Pool | null {
@@ -7,7 +21,7 @@ function getPool(): Pool | null {
   if (!connectionString) return null;
   if (!runtime.__aetherPgPool) {
     runtime.__aetherPgPool = new Pool({
-      connectionString,
+      connectionString: normalizedDatabaseUrl(connectionString),
       max: 2,
       idleTimeoutMillis: 10_000,
       connectionTimeoutMillis: 4_000,
