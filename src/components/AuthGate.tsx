@@ -2,7 +2,6 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { authClient } from '../auth';
 
 type SessionUser = { id: string; email: string; name?: string };
-type SessionResult = { data?: { session?: unknown; user?: SessionUser | null }; error?: { message?: string } | null };
 
 export function AuthGate({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<SessionUser | null>(null);
@@ -17,8 +16,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
     authClient.getSession()
-      .then((result: SessionResult) => {
-        if (active && result.data?.session && result.data.user) setUser(result.data.user);
+      .then((result) => {
+        if (active && result.data?.session && result.data?.user) setUser(result.data.user);
       })
       .catch(() => {
         if (active) setError('Authentication service is temporarily unavailable. Please try again.');
@@ -36,8 +35,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
         ? await authClient.signUp.email({ name: name.trim() || email.split('@')[0], email: email.trim(), password })
         : await authClient.signIn.email({ email: email.trim(), password });
       if (result.error) throw new Error(result.error.message || 'Unable to authenticate.');
-      const session = await authClient.getSession() as SessionResult;
-      if (session.data?.session && session.data.user) setUser(session.data.user);
+      const session = await authClient.getSession();
+      if (session.data?.session && session.data?.user) setUser(session.data.user);
       else if (isSignUp) setError('Account created. Please sign in to continue.');
       else setError('Sign-in completed but no active session was returned. Please retry.');
     } catch (err) {
