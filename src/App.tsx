@@ -271,23 +271,7 @@ export default function App() {
     }
   }, [hudAccent, offlineMode, autoSpeak, hardwareProfile, devices, permissions, lessons, modules, snippets, tokens]);
 
-  // Sync active local access token hashes to server registry
-  useEffect(() => {
-    fetch('/api/tokens/sync', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        tokens: tokens.map((t) => ({
-          id: t.id,
-          name: t.name,
-          token: t.token,
-          scopes: t.scopes,
-          expiresAt: t.expiresAt,
-          active: t.active,
-        })),
-      }),
-    }).catch(() => {});
-  }, [tokens]);
+  // API tokens remain browser-local. Never transmit raw user-created tokens to the server.
 
   // Persist last 20 chat messages to localStorage across page refreshes
   useEffect(() => {
