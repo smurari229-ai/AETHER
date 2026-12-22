@@ -1,5 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
-import { requireUser } from './_lib/auth';
+import { requireUser } from './_lib/auth.js';
 
 const MODEL = process.env.GEMINI_MODEL || 'gemini-helium';
 const MAX_PROMPT_CHARS = 20_000;

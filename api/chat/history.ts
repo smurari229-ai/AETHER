@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { requireUser } from '../_lib/auth';
-import { getAppPool, getAppUserId } from '../_lib/db';
+import { requireUser } from '../_lib/auth.js';
+import { getAppPool, getAppUserId } from '../_lib/db.js';
 
 function sendError(res: any, status: number, error: string, code: string) {
   return res.status(status).json({ error, code });

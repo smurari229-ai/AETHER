@@ -1,5 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
-import { requireUser } from '../_lib/auth';
+import { requireUser } from '../_lib/auth.js';
 
 function getBody(req: any): Record<string, any> {
   if (req.body && typeof req.body === 'object') return req.body;
