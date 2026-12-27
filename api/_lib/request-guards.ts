@@ -7,23 +7,22 @@ export type RateLimitPolicy = {
 };
 
 export function getClientIp(req: any): string {
+  const realIp = req.headers?.['x-real-ip'];
+  if (typeof realIp === 'string' && realIp.length <= 64) return realIp.trim();
   const forwarded = req.headers?.['x-forwarded-for'];
   const candidate = typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : '';
   if (candidate && candidate.length <= 64) return candidate;
-  const realIp = req.headers?.['x-real-ip'];
-  if (typeof realIp === 'string' && realIp.length <= 64) return realIp.trim();
   return 'unknown';
 }
 
 export function getRequestSizeBytes(req: any): number {
-  const contentLength = Number(req.headers?.['content-length']);
-  if (Number.isFinite(contentLength) && contentLength >= 0) return contentLength;
   const body = req.body;
   if (typeof body === 'string') return Buffer.byteLength(body, 'utf8');
   if (body && typeof body === 'object') {
     try { return Buffer.byteLength(JSON.stringify(body), 'utf8'); } catch { return Number.POSITIVE_INFINITY; }
   }
-  return 0;
+  const contentLength = Number(req.headers?.['content-length']);
+  return Number.isFinite(contentLength) && contentLength >= 0 ? contentLength : 0;
 }
 
 export function exceedsRequestLimit(req: any, maxBytes: number): boolean {
