@@ -1,5 +1,6 @@
 import { GoogleGenAI } from '@google/genai';
-import { requireUser } from '../_lib/auth.js';\nimport { enforceBodySize, enforceRateLimit } from '../_lib/rate-limit.js';
+import { requireUser } from '../_lib/auth.js';
+import { enforceBodySize, enforceRateLimit } from '../_lib/rate-limit.js';
 import { normalizeGeminiError } from '../_lib/gemini-errors.js';
 
 function getBody(req: any): Record<string, any> {
