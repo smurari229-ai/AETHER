@@ -1,45 +1,44 @@
 # AETHER Production Readiness — Phase 2
 
-**Overall status: BLOCKED** — do not launch unrestricted public production use yet.
+**Overall status: BLOCKED — not approved for unrestricted production launch.**
 
-## Verified in this phase
+## Verified engineering gates
 
-- GitHub Actions latest code commit `f8f5ea799694ce509394696828d68667f1f81f3e`: PASS.
-- `npm install`: PASS.
-- `npm run lint`: PASS.
-- `npm test`: PASS, 8/8 tests.
-- `npm audit --omit=dev`: PASS, 0 vulnerabilities.
-- `npm run build`: PASS.
-- Vercel feature-branch preview deployment `dpl_FwZZojfAoMEsFgfVFd2NWzao97ic`: READY.
-- Neon migration `003_shared_rate_limits`: PASS.
-- PostgreSQL atomic counter smoke test: PASS (1 then 2).
-- Rate limiting and body-size guards added to all four requested endpoints.
-- Gemini requests have a 30-second timeout and safe error normalization.
-- Neon JWT verification checks origin issuer and audience, EdDSA, exp and iat.
-- Baseline security headers configured.
+- [x] Feature-branch source TypeScript check.
+- [x] Unit tests: 16/16 pass.
+- [x] Real npm lockfile generated and committed.
+- [x] npm ci passed in CI using the generated lockfile.
+- [x] npm audit --omit=dev: 0 production dependency vulnerabilities.
+- [x] Production build passed.
+- [x] Additive Neon migration 003 applied and verified.
+- [x] PostgreSQL atomic rate-limit smoke test passed.
+- [x] Shared rate limiting and request-size guards implemented.
+- [x] Expired rate-limit bucket cleanup added.
+- [x] Gemini timeout and safe error normalization implemented.
+- [x] Baseline security headers configured.
+- [x] Draft PR remains unmerged; production branch unchanged.
 
-## Remaining release blockers
+## Release blockers
 
-1. No package-lock.json; deterministic `npm ci` remains unavailable.
-2. No real signup/login/logout/session-refresh browser test.
-3. No two-user cross-account isolation test.
-4. No end-to-end chat persistence save/reload test.
-5. No authenticated deployed API smoke test for HTTP 429 and 413.
-6. No live Gemini test; API key validity, model availability, and quota remain unknown.
-7. No Android/mobile/accessibility test.
-8. No dynamic OWASP/penetration scan.
-9. Production deployment remains on `main`; this feature branch has not been merged or deployed to production.
-10. Production SSO/domain access policy needs a deliberate launch decision.
+1. Real Neon signup/login/logout/session refresh and token compatibility are not verified.
+2. Two-user data isolation is not verified with independent real accounts.
+3. Chat save/reload and authenticated deployed API 401/413/429 smoke tests are not run.
+4. Gemini live generation is blocked until a valid server-side key, model availability and quota are confirmed.
+5. Android/mobile/accessibility workflows are not tested.
+6. Dynamic OWASP/penetration testing is not run.
+7. Preview runtime log visibility is limited by Hobby retention; no matching errors appeared in the last 30 minutes, but route-level smoke tests remain outstanding.
+8. AETHER's agent endpoint is planning-only; device controls and biometric values are browser simulations, not real-world operator integrations.
+9. Production merge/deployment and domain access policy still require owner approval.
 
-## Readiness percentage
+## Evidence references
 
-**50% verified release-gate coverage (8/16).**
+- Source code tested: 3854ba1b5ffbdab66bbb11db4bd116b327f417a9.
+- Lockfile commit: 6005d4cc5a14490ba2a83b8299a2088b74dbb934.
+- GitHub Actions run #106 (push): SUCCESS.
+- GitHub Actions run #107 (pull_request): SUCCESS.
+- Feature branch: work/aether-production-hardening-2026-12-27.
+- Draft PR #1: https://github.com/smurari229-ai/AETHER/pull/1
 
-Method: 16 equally weighted release gates are tracked. A gate counts only when supported by executed evidence. Eight passed: dependency installation, TypeScript, unit tests, dependency audit, build, preview deployment, additive Neon migration, and atomic rate-limit SQL smoke test. The other eight are not yet passed. This is a verification coverage metric, not a subjective estimate of engineering effort.
+## Release decision
 
-## Branch and review
-
-- Working branch: `work/aether-production-hardening-2026-12-27`
-- Draft PR: https://github.com/smurari229-ai/AETHER/pull/1
-- Latest verified code commit: `f8f5ea799694ce509394696828d68667f1f81f3e`
-- PR is draft and unmerged. No production deployment was changed.
+Do not call AETHER 100% complete or production-ready yet. CI and local cryptographic unit tests pass, but critical live integrations and security acceptance checks remain blocked or not run. No production deployment was changed.
