@@ -1,5 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
-import { requireUser } from '../_lib/auth.js';
+import { requireUser } from '../_lib/auth.js';\nimport { enforceBodySize, enforceRateLimit } from '../_lib/rate-limit.js';
 
 function getBody(req: any): Record<string, any> {
   if (req.body && typeof req.body === 'object') return req.body;
@@ -15,7 +15,7 @@ export default async function handler(req: any, res: any) {
   const user = await requireUser(req, res);
   if (!user) return;
 
-  const body = getBody(req);
+  if (!enforceBodySize(req, res, 64 * 1024)) return;\n  if (!(await enforceRateLimit(req, res, 'agent-run', user.id, { userPerMinute: 4, ipPerMinute: 20, userPerDay: 12 }))) return;\n\n  const body = getBody(req);
   const goal = typeof body.goal === 'string' ? body.goal.trim() : '';
   if (!goal) return res.status(400).json({ error: 'Task goal is required.' });
   if (goal.length > 12_000) return res.status(413).json({ error: 'Task goal is too long.' });
