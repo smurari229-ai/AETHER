@@ -18,6 +18,9 @@ export async function verifyNeonToken(token: string, jwks: any, issuer: string):
 
 export function extractBearerToken(header: unknown): string | null {
   if (typeof header !== 'string') return null;
-  const match = header.match(/^Bearer\s+([^\s]+)$/i);
-  return match?.[1] ?? null;
+  const value = header.trim();
+  if (value.length < 8 || value.slice(0, 7).toLowerCase() !== 'bearer ') return null;
+  const token = value.slice(7).trim();
+  if (!token || /\\s/.test(token)) return null;
+  return token;
 }
