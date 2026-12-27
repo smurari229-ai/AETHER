@@ -8,7 +8,7 @@
 | B-04 | HIGH | BLOCKED | Two-user data-isolation test requires two dedicated test accounts. |
 | B-05 | MEDIUM | PASS | Feature-branch Vercel preview is READY at commit `f8f5ea7`. |
 | B-06 | MEDIUM | PASS | CI executed install, TypeScript, 8 unit tests, dependency audit and production build successfully. |
-| B-07 | MEDIUM | NOT_RUN | Lockfile is still missing. Generate and commit package-lock.json before switching CI to `npm ci`. |
+| B-07 | MEDIUM | FAIL | Lockfile is still missing. Generate and commit package-lock.json before switching CI to `npm ci`. |
 | B-08 | MEDIUM | NEEDS_APPROVAL | Real computer-control/external integrations need product scope, least-privilege credentials and explicit confirmation gates. |
 | B-09 | LOW | NOT_RUN | Android/mobile/accessibility QA requires browser/device test execution. |
 | B-10 | HIGH | NOT_RUN | Authenticated deployed API smoke tests for 429/413, chat persistence and unauthorized access remain outstanding. |
