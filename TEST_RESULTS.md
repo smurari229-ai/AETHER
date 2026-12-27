@@ -1,36 +1,50 @@
-# AETHER Test Results
+# AETHER Test Results — Phase 2
 
 **Audited ref:** `work/aether-production-hardening-2026-12-27`  
-**Status:** NOT_RUN — repository-connected tools in this audit session can inspect and update GitHub, but do not provide a shell in which to install dependencies or execute the project test suite.
+**Latest verified code commit:** `f8f5ea799694ce509394696828d68667f1f81f3e`  
+**GitHub Actions:** Runs #81 (push) and #82 (pull_request) completed successfully.
 
-| Check | Status | Evidence / reason |
+| Check | Status | Evidence |
 |---|---|---|
-| Dependency install | NOT_RUN | No repository shell available in this audit session. |
-| TypeScript | NOT_RUN | `npm run lint` maps to `tsc --noEmit`; not executed. |
-| Lint | NOT_RUN | No ESLint script/config observed in root listing; `lint` is only TypeScript. |
-| Unit tests | NOT_RUN | No test script or test suite observed in `package.json`. |
-| API integration tests | NOT_RUN | No test suite observed. |
-| Auth tests | NOT_RUN | Requires live browser session and dedicated test accounts. |
-| Database integration | NOT_RUN | Read-only schema/row-count inspection passed as an observation; application write/read journey was not executed. |
-| Gemini integration | BLOCKED | A live model call was not made; key validity, model availability, and remaining quota are not established by variable presence. |
-| Production build | NOT_RUN | `npm run build` not executed locally or by CI for the audited feature branch during this audit. |
-| Security scan | NOT_RUN | No dependency audit or dynamic scanner was executed. |
-| Android/browser QA | NOT_RUN | No browser/device automation executed. |
-| Vercel production deployment | PASS | Vercel API reports latest production deployment READY on `main`; this does not validate the feature branch or every runtime route. |
-| Vercel feature-branch preview | NOT_RUN | No deployment found for `work/aether-production-hardening-2026-12-27` at inspection time. |
+| Dependency installation | PASS | GitHub Actions Node 22: `npm install`, 219 packages added. |
+| TypeScript | PASS | `npm run lint` / `tsc --noEmit` completed successfully. |
+| Unit tests | PASS | `npm test`: 8 tests, 8 pass, 0 fail. |
+| Dependency audit | PASS | `npm audit --omit=dev`: 0 vulnerabilities. |
+| Production build | PASS | `npm run build`: Vite build succeeded. |
+| Vercel feature-branch preview | PASS | Deployment `dpl_FwZZojfAoMEsFgfVFd2NWzao97ic` READY for commit `f8f5ea7`. |
+| Neon migration 003 | PASS | Additive migration created rate-limit table and migration ledger version 003. |
+| Rate-limit SQL atomicity smoke test | PASS | Synthetic bucket counter returned 1 then 2; test row cleaned up in same transaction. |
+| Auth signup/login/logout E2E | NOT_RUN | Requires browser session and dedicated test user. |
+| Two-user authorization isolation | NOT_RUN | Requires two test accounts and live session tokens. |
+| App chat save/reload journey | NOT_RUN | DB read/write API flow not exercised with a browser session. |
+| API 429/413 deployed smoke tests | NOT_RUN | Requires valid auth token for protected routes. |
+| Gemini live API | BLOCKED | No live request performed; key validity, model availability and quota remain unverified. |
+| Android/accessibility tests | NOT_RUN | No device/browser automation executed. |
+| Dynamic OWASP/penetration scan | NOT_RUN | Static review and unit tests only. |
+| Deterministic `npm ci` | FAIL | No package-lock.json is committed; CI currently uses `npm install`. |
 
-## Runtime observation
+## Earlier CI failures and fixes
 
-Vercel reported nine occurrences of a PostgreSQL SSL-mode warning on `/api/health` in the available seven-day error summary. The source code already normalizes legacy SSL modes to `verify-full`; verify whether the observed warning belongs to an older deployment or another code path before changing configuration.
+- Run #71 failed TypeScript because a literal escaped newline was accidentally inserted in `api/_lib/db.ts`.
+- Run #78 failed TypeScript because `normalizeGeminiError` was not imported in `api/jarvis.ts`.
+- Both defects were corrected. Runs #81 and #82 on the latest code commit completed successfully.
 
-## Required reproducible commands
+## Build output observation
+
+The Vite bundle is approximately 504.37 kB minified JavaScript (152.46 kB gzip) and 42.56 kB CSS (8.07 kB gzip). Vite reports a chunk-size warning above 500 kB; no code splitting change was made in this security-focused phase.
+
+## Runtime logs
+
+Vercel preview runtime error query for the last 30 minutes returned no logs matching error/fatal. This is not proof that authenticated API routes were exercised.
+
+## Commands executed by CI
 
 ```bash
-npm ci
+npm install
 npm run lint
 npm test
-npm run build
 npm audit --omit=dev
+npm run build
 ```
 
-`npm ci` and `npm test` are currently expected to fail or require setup because no lockfile/test script was observed. Do not interpret these commands as having been executed.
+All five commands completed successfully on the latest verified code commit. `npm ci` was not run because the repository has no lockfile.
