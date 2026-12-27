@@ -24,7 +24,8 @@ export function getAppPool(): Pool {
       max: 3,
       idleTimeoutMillis: 10_000,
       connectionTimeoutMillis: 4_000,
-      statement_timeout: 10_000,\n      query_timeout: 12_000,
+      statement_timeout: 10_000,
+      query_timeout: 12_000,
       allowExitOnIdle: true,
     });
   }
