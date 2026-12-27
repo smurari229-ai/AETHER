@@ -3,6 +3,8 @@ import { requireUser } from './_lib/auth.js';
 import { enforceBodySize, enforceRateLimit } from './_lib/rate-limit.js';
 import { normalizeGeminiError } from './_lib/gemini-errors.js';
 
+export const config = { api: { bodyParser: { sizeLimit: '4mb' } } };
+
 const MODEL = process.env.GEMINI_MODEL || 'gemini-helium';
 const MAX_PROMPT_CHARS = 20_000;
 const MAX_HISTORY_ITEMS = 10;
