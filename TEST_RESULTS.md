@@ -1,50 +1,65 @@
 # AETHER Test Results — Phase 2
 
-**Audited ref:** `work/aether-production-hardening-2026-12-27`  
-**Latest verified code commit:** `bdabbb5cc3379f9d5d82ce3e716f4b723d946bac`  
-**GitHub Actions:** Runs #91 (push) and #92 (pull_request) completed successfully on `bdabbb5`; the feature-branch Vercel preview is READY on the immediately preceding code commit `f8f5ea7`.
+**Branch:** work/aether-production-hardening-2026-12-27  
+**Verified source commit:** 3854ba1b5ffbdab66bbb11db4bd116b327f417a9  
+**Lockfile commit:** 6005d4cc5a14490ba2a83b8299a2088b74dbb934
+
+## GitHub Actions
+
+- Run #106 (push): SUCCESS.
+- Run #107 (pull_request): SUCCESS.
 
 | Check | Status | Evidence |
 |---|---|---|
-| Dependency installation | PASS | GitHub Actions Node 22: `npm install`, 219 packages added. |
-| TypeScript | PASS | `npm run lint` / `tsc --noEmit` completed successfully. |
-| Unit tests | PASS | `npm test`: 8 tests, 8 pass, 0 fail. |
-| Dependency audit | PASS | `npm audit --omit=dev`: 0 vulnerabilities. |
-| Production build | PASS | `npm run build`: Vite build succeeded. |
-| Vercel feature-branch preview | PASS | Deployment `dpl_FwZZojfAoMEsFgfVFd2NWzao97ic` READY for commit `f8f5ea7`; latest branch commit `bdabbb5` is docs-only after that deployment. |
-| Neon migration 003 | PASS | Additive migration created rate-limit table and migration ledger version 003. |
-| Rate-limit SQL atomicity smoke test | PASS | Synthetic bucket counter returned 1 then 2; test row cleaned up in same transaction. |
-| Auth signup/login/logout E2E | NOT_RUN | Requires browser session and dedicated test user. |
-| Two-user authorization isolation | NOT_RUN | Requires two test accounts and live session tokens. |
-| App chat save/reload journey | NOT_RUN | DB read/write API flow not exercised with a browser session. |
-| API 429/413 deployed smoke tests | NOT_RUN | Requires valid auth token for protected routes. |
-| Gemini live API | BLOCKED | No live request performed; key validity, model availability and quota remain unverified. |
-| Android/accessibility tests | NOT_RUN | No device/browser automation executed. |
-| Dynamic OWASP/penetration scan | NOT_RUN | Static review and unit tests only. |
-| Deterministic `npm ci` | FAIL | No package-lock.json is committed; CI currently uses `npm install`. |
+| Generate real npm lockfile | PASS | npm install --package-lock-only --ignore-scripts completed; generated file committed as package-lock.json. |
+| Clean install | PASS | npm ci completed successfully using the generated lockfile. |
+| TypeScript | PASS | npm run lint / tsc --noEmit completed. |
+| Unit tests | PASS | 16 tests passed, 0 failed. |
+| Production dependency audit | PASS | npm audit --omit=dev: 0 vulnerabilities. |
+| Production build | PASS | npm run build completed successfully. |
+| Vercel feature preview | PARTIAL | Preview deployments are created; latest lockfile commit deployment status must be checked separately. |
+| Neon migration 003 | PASS | Additive rate-limit migration applied and migration ledger verified in prior phase. |
+| PostgreSQL atomic counter | PASS | Synthetic test returned 1 then 2; test row was removed within the same test transaction. |
+
+## Unit test coverage
+
+- Valid EdDSA Neon-style JWT.
+- Invalid signature / untrusted key.
+- Wrong issuer.
+- Wrong audience.
+- Expired token.
+- Overlong subject.
+- Bearer token extraction.
+- Missing/malformed authorization header.
+- Gemini quota/error normalization.
+- Request IP extraction, UTF-8 request sizing and opaque rate-limit bucket hashing.
+
+## Tests still NOT_RUN or BLOCKED
+
+| Test | Status | Reason |
+|---|---|---|
+| Real Neon signup/login/logout/session refresh | BLOCKED | Requires a dedicated browser test account. |
+| Real Neon-issued access token | NOT_RUN | Local JWKS cryptographic tests are not a substitute for a live Neon session. |
+| Two-user cross-account isolation | BLOCKED | Requires two independent test users. |
+| Chat persistence save/reload | NOT_RUN | No authenticated browser journey executed. |
+| Deployed API 401/413/429 smoke tests | NOT_RUN | Requires authenticated route-level test access. |
+| Live Gemini generation | BLOCKED | Key validity, model availability and quota are unknown; no live request was made. |
+| Concurrent multi-instance rate-limit test | NOT_RUN | SQL atomicity smoke test passed; distributed load test not run. |
+| Android/mobile/accessibility | NOT_RUN | No device/browser automation executed. |
+| Dynamic OWASP/penetration scan | NOT_RUN | No dynamic scanner was executed. |
+
+## Runtime log evidence
+
+- Vercel last-30-minute preview error/fatal query: no matching records.
+- The 24-hour log query exceeded Hobby plan retention. No claim is made about the full 24-hour period.
+- A lack of matching logs does not prove API routes were exercised.
 
 ## Earlier CI failures and fixes
 
-- Run #71 failed TypeScript because a literal escaped newline was accidentally inserted in `api/_lib/db.ts`.
-- Run #78 failed TypeScript because `normalizeGeminiError` was not imported in `api/jarvis.ts`.
-- Both defects were corrected. Runs #81/#82 on `f8f5ea7` and #91/#92 on `bdabbb5` completed successfully.
+- Auth unit-test run failed because the Bearer parser regex was over-escaped.
+- The parser was corrected in commit 3854ba1b; runs #106 and #107 then passed all 16 tests.
+- Earlier TypeScript and Gemini import errors were fixed in previous commits.
 
-## Build output observation
+## Release decision
 
-The Vite bundle is approximately 504.37 kB minified JavaScript (152.46 kB gzip) and 42.56 kB CSS (8.07 kB gzip). Vite reports a chunk-size warning above 500 kB; no code splitting change was made in this security-focused phase.
-
-## Runtime logs
-
-Vercel preview runtime error query for the last 30 minutes returned no logs matching error/fatal. This is not proof that authenticated API routes were exercised.
-
-## Commands executed by CI
-
-```bash
-npm install
-npm run lint
-npm test
-npm audit --omit=dev
-npm run build
-```
-
-All five commands completed successfully on the latest verified code commit. `npm ci` was not run because the repository has no lockfile.
+CI and unit-test gates pass. Full production acceptance does not pass because live auth, two-user isolation, deployed API smoke tests, live Gemini, mobile QA and dynamic security testing remain open.
