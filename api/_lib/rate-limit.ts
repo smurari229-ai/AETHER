@@ -2,6 +2,26 @@ import { getAppPool } from './db.js';
 import { exceedsRequestLimit, getClientIp, opaqueBucket, type RateLimitPolicy } from './request-guards.js';
 
 type BucketResult = { count: number; window_started_at: Date | string };
+let lastPruneAttemptAt = 0;
+
+async function pruneExpiredBuckets(): Promise<void> {
+  if (Date.now() - lastPruneAttemptAt < 10 * 60 * 1000) return;
+  lastPruneAttemptAt = Date.now();
+  try {
+    await getAppPool().query(
+      `DELETE FROM public.aether_rate_limits
+       WHERE bucket_key IN (
+         SELECT bucket_key
+         FROM public.aether_rate_limits
+         WHERE updated_at < now() - interval '2 days'
+         ORDER BY updated_at ASC
+         LIMIT 500
+       )`,
+    );
+  } catch {
+    // Cleanup is best-effort; request enforcement below still fails closed.
+  }
+}
 
 async function consumeBucket(key: string, windowMs: number): Promise<BucketResult> {
   const result = await getAppPool().query(
@@ -31,7 +51,8 @@ function retrySeconds(bucket: BucketResult, windowMs: number): number {
 /**
  * Shared, atomic PostgreSQL-backed rate limiting for serverless instances.
  * Fails closed when the migration/database is unavailable; it never silently
- * falls back to per-process memory.
+ * falls back to per-process memory. Expired opaque buckets are pruned in small
+ * batches on a best-effort, per-instance schedule.
  */
 export async function enforceRateLimit(
   req: any,
@@ -52,6 +73,7 @@ export async function enforceRateLimit(
   }
 
   try {
+    await pruneExpiredBuckets();
     for (const check of checks) {
       const bucket = await consumeBucket(check.key, check.windowMs);
       if (bucket.count > check.limit) {
