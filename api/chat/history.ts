@@ -19,6 +19,8 @@ export default async function handler(req: any, res: any) {
   res.setHeader('Cache-Control', 'no-store');
   const user = await requireUser(req, res);
   if (!user) return;
+  if (!enforceBodySize(req, res, 256 * 1024)) return;
+  if (!(await enforceRateLimit(req, res, 'chat-history', user.id, { userPerMinute: 30, ipPerMinute: 90 }))) return;
 
   let pool;
   try {
