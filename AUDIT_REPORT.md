@@ -1,67 +1,66 @@
-# AETHER Repository Audit
+# AETHER Repository Audit — Final Phase 2 Snapshot
 
 **Audit date:** 2026-12-27  
-**Repository:** `smurari229-ai/AETHER`  
-**Audited ref:** `work/aether-production-hardening-2026-12-27`  
-**Scope:** Static source/configuration review plus read-only Neon and Vercel account inspection. No production data was modified.
+**Repository:** smurari229-ai/AETHER  
+**Working branch:** work/aether-production-hardening-2026-12-27  
+**Overall release status: BLOCKED** — this is not production sign-off.
 
-## Executive result
+## Architecture observed
 
-**Overall status: NOT_RUN** — this is an initial evidence-backed audit snapshot, not a production sign-off. The codebase contains a Vite/React frontend, Vercel API routes, Neon Managed Auth/JWKS verification, Neon Postgres persistence, and Gemini Interactions API integration. Several production controls and end-to-end checks remain incomplete.
+- React 19 + Vite 8 + TypeScript frontend.
+- Vercel API routes for Jarvis, task planning, chat history, health, and token-sync status.
+- Neon Managed Auth JWT verification using remote JWKS and jose.
+- Neon Postgres persistence and shared rate-limit buckets.
+- Gemini Interactions API integration, with server-side credentials.
 
-## Verified architecture
+## Phase 2 controls implemented
 
-- React 19 + Vite 8 + TypeScript; Vercel project framework is Vite.
-- Server API routes exist at `api/jarvis.ts`, `api/agent/run.ts`, `api/chat/history.ts`, `api/health.ts`, and `api/tokens/sync.ts`.
-- Auth verification uses `jose` and configured JWKS in `api/_lib/auth.ts`.
-- Database access uses `pg.Pool` in `api/_lib/db.ts`.
-- Gemini requests are server-side in `api/jarvis.ts` and `api/agent/run.ts`.
-- Neon project `aether-db` has a ready default `main` branch, Postgres 17, and expected AETHER tables.
-- Neon migration ledger contains versions `001` and `002`.
-- Read-only row counts: users 1, conversations 1, messages 1, lessons 0, settings 0, migration records 2.
-- Vercel project `aether` is linked to this GitHub repository. Latest production deployment is READY on `main`; production branch is `main`.
-- Vercel SSO protection is enabled for non-custom deployment URLs; the configured custom domains are not covered by that SSO protection setting.
+- PostgreSQL-backed atomic per-IP/per-user rate limiting and per-user daily AI budgets.
+- Request-size guards on the protected API routes.
+- Bounded cleanup of stale rate-limit buckets (up to 500 older-than-2-day rows per cleanup attempt, best-effort every 10 minutes per instance).
+- Neon JWT verifier separated into a testable helper; EdDSA, issuer, audience, required claims and subject length are validated.
+- Gemini request timeout and safe quota/auth/timeout error normalization.
+- Database statement/query timeouts.
+- Baseline HTTP security headers.
+- Additive migration 003 for shared rate-limit storage; migration and synthetic atomic-counter smoke test were previously verified without deleting user data.
+- CI now generates a real npm lockfile, runs npm ci, and commits the generated lockfile only from the designated work/** feature branch.
 
-## Findings
+## Latest verified CI evidence
 
-| ID | Severity | Status | Evidence / finding |
-|---|---|---|---|
-| A-01 | HIGH | FIXED | AI endpoints have no visible request rate limiting or durable abuse quota. `api/jarvis.ts`, `api/agent/run.ts`. |
-| A-02 | HIGH | FIXED | Auth JWT verification hard-codes `EdDSA` and derives issuer from URL origin. Must verify actual Neon JWT issuer/algorithm with a real signed session. `api/_lib/auth.ts`. |
-| A-03 | HIGH | NOT_RUN | Signup/login/logout/session refresh and cross-account isolation have not been exercised in a real browser with two test users. `src/components/AuthGate.tsx`, `src/auth.ts`. |
-| A-04 | HIGH | NOT_RUN | Gemini model/key/quota have not been validated by a successful live request. `api/jarvis.ts`, `api/agent/run.ts`. |
-| A-05 | MEDIUM | FIXED | No test script or checked-in automated test suite is present in `package.json`; CI only type-checks and builds. |
-| A-06 | MEDIUM | FAIL | No package lockfile appears in the repository root listing; CI uses `npm install`, reducing reproducibility. |
-| A-07 | MEDIUM | FAIL | Task runner is explicitly planning-only; no arbitrary shell, computer-control, deployment, or external-account execution. `api/agent/run.ts`, `README.md`. |
-| A-08 | MEDIUM | FAIL | Smart-home, biometrics, and local tools are browser simulations, not real device integrations. `README.md`, `api/jarvis.ts`. |
-| A-09 | MEDIUM | NOT_RUN | Mobile/accessibility/browser journey testing not executed. |
-| A-10 | LOW | NOT_RUN | Bundle-size, latency, and query-plan baselines not collected. |
+- Source-code commit tested: 3854ba1b5ffbdab66bbb11db4bd116b327f417a9.
+- GitHub Actions push run #106: SUCCESS.
+- GitHub Actions PR run #107: SUCCESS.
+- npm install --package-lock-only --ignore-scripts: PASS.
+- npm ci: PASS.
+- npm run lint: PASS.
+- npm test: PASS, 16/16.
+- npm audit --omit=dev: PASS, 0 production dependency vulnerabilities.
+- npm run build: PASS.
+- Generated package-lock.json committed by GitHub Actions as 6005d4cc5a14490ba2a83b8299a2088b74dbb934.
+
+## Remaining release blockers
+
+| Area | Status | Evidence / required next action |
+|---|---|---|
+| Real Neon signup/login/logout/session refresh | BLOCKED | No dedicated real browser test account/session was available. |
+| Real Neon token compatibility | NOT_RUN | Local cryptographic unit tests pass; a real Neon-issued session token has not been exercised. |
+| Two-user data isolation | BLOCKED | Requires two dedicated test users and authenticated deployed requests. |
+| Chat save/reload integration | NOT_RUN | No authenticated browser journey executed. |
+| Deployed API 401/413/429 smoke tests | NOT_RUN | Requires authenticated requests and route-level test access. |
+| Live Gemini generation | BLOCKED | No successful real provider call; key validity, model availability and quota remain unverified. |
+| Mobile/accessibility journey | NOT_RUN | No Android/browser automation executed. |
+| Dynamic OWASP/penetration testing | NOT_RUN | Static review and unit tests are not a penetration test. |
+| Preview runtime logs | PARTIAL | Last-30-minute error/fatal query returned no records; this does not prove routes were exercised. A 24-hour query exceeded Hobby log retention. |
+| Production release | NEEDS_APPROVAL | No merge or production deployment was performed. |
 
 ## Safe capability boundary
 
-AETHER is currently an authenticated AI chat/workspace with limited local simulations and a task-planning endpoint. It is **not** a general-purpose autonomous computer operator.
+AETHER's task endpoint remains explicitly planning-only. Smart-home, biometric and device-related tools are browser-local simulations. AETHER is not verified as a general-purpose autonomous computer operator and must not claim real device, shell, external-account or deployment execution.
 
-## Verification still required
+## Branch and deployment safety
 
-See `TEST_RESULTS.md`, `SECURITY_AUDIT.md`, `PRODUCTION_READINESS.md`, and `BLOCKED_ITEMS.md`. No tests are marked PASS unless actually executed.
-
-
-## Phase 2 implementation update
-
-- Added PostgreSQL-backed atomic per-IP/per-user rate limiting with per-day AI budgets for Gemini and task planning. Migration `003_shared_rate_limits.sql` was applied additively to the Neon default branch; no existing rows were modified or deleted.
-- Added request body size guards to the four requested API routes.
-- Corrected Neon Managed Auth validation to check both issuer and audience against the Auth URL origin, with EdDSA verification. This matches Neon Managed Auth guidance; real browser token tests remain NOT_RUN.
-- Added 30-second Gemini request timeouts and safe quota/auth/timeout error normalization. Live Gemini request remains BLOCKED pending confirmed key and quota.
-- Added Node test runner and deterministic unit tests for request guards and Gemini error normalization. CI verification is running in draft PR #1.
-- Added baseline security headers in `vercel.json`.
-- Added DB statement/query timeouts.
-- The earlier CI run failed at TypeScript due to a literal newline syntax error in `api/_lib/db.ts`; that syntax was corrected in commit `74e2b600`. The new PR run must confirm the corrected head.
-
-
-## Phase 2 final verification snapshot
-
-Latest code commit `f8f5ea799694ce509394696828d68667f1f81f3e` passed GitHub Actions runs #81 and #82: dependency install, TypeScript, 8/8 unit tests, production dependency audit (0 vulnerabilities), and production build. Vercel preview deployment `dpl_FwZZojfAoMEsFgfVFd2NWzao97ic` is READY. Neon migration 003 and a synthetic atomic-counter smoke test passed.
-
-Remaining material gaps: no committed lockfile (`npm ci` not possible), no live signup/login/logout or two-user isolation test, no authenticated route smoke tests, no real Gemini request, no mobile/accessibility automation, and no dynamic penetration scan. Production remains on main and was not changed.
-
-**Verified release-gate coverage:** 8 of 16 equally weighted gates passed (50%). This is a gate-coverage measure, not a claim that the software is 50% feature-complete.
+- Draft PR #1 remains unmerged.
+- No changes were made to main.
+- Production deployment and production aliases were not changed.
+- Neon migration 003 was additive; no production user data was reset or deleted.
+- Feature-branch preview deployments are created automatically; latest lockfile-commit preview was still being checked at report time.
