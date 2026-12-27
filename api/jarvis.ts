@@ -1,5 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
-import { requireUser } from './_lib/auth.js';
+import { requireUser } from './_lib/auth.js';\nimport { enforceBodySize } from './_lib/rate-limit.js';\nimport { enforceRateLimit } from './_lib/rate-limit.js';
 
 const MODEL = process.env.GEMINI_MODEL || 'gemini-helium';
 const MAX_PROMPT_CHARS = 20_000;
@@ -95,7 +95,7 @@ export default async function handler(req: any, res: any) {
   const user = await requireUser(req, res);
   if (!user) return;
 
-  const body = getBody(req);
+  if (!enforceBodySize(req, res, 4 * 1024 * 1024)) return;\n  if (!(await enforceRateLimit(req, res, 'jarvis', user.id, { userPerMinute: 8, ipPerMinute: 30, userPerDay: 30 }))) return;\n\n  const body = getBody(req);
   const prompt = typeof body.prompt === 'string' ? body.prompt.trim() : '';
   const attachments = Array.isArray(body.attachments) ? body.attachments.slice(0, 3) : [];
   if (!prompt && attachments.length === 0) return jsonError(res, 400, 'Prompt or supported attachment is required.', 'EMPTY_INPUT');
