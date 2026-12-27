@@ -1,17 +1,25 @@
-# AETHER Blocked Items
+# AETHER Blocked Items — Phase 2
 
 | ID | Severity | Status | Required action |
 |---|---|---|---|
-| B-01 | HIGH | NEEDS_APPROVAL | Introduce durable rate limiting/usage caps. This may require choosing a shared persistence mechanism and a policy for free-tier usage. |
-| B-02 | HIGH | BLOCKED | Real Gemini API smoke test is not performed; key validity, model availability, and quota remain unknown. |
-| B-03 | HIGH | BLOCKED | Auth end-to-end test requires dedicated test user credentials and a browser session. Do not share passwords or tokens in chat. |
-| B-04 | HIGH | BLOCKED | Two-user isolation test requires two test accounts and API session tokens. |
-| B-05 | MEDIUM | BLOCKED | Feature branch preview deployment was not found at audit time; Vercel needs a successful build for this branch. |
-| B-06 | MEDIUM | NOT_RUN | Local install, TypeScript, production build, dependency audit, and automated tests require a project execution environment. |
-| B-07 | MEDIUM | NEEDS_APPROVAL | Add a lockfile and test framework; this changes dependency/CI behavior and must be verified with the project build. |
-| B-08 | MEDIUM | NEEDS_APPROVAL | Real computer-control/external integrations are not present. Any such integrations need explicit product scope, least-privilege credentials, and confirmation gates. |
+| B-01 | HIGH | FIXED | Shared PostgreSQL rate limiting, IP/user buckets, daily AI caps, and request-size guards implemented. Neon migration 003 applied; atomic SQL smoke test passed. |
+| B-02 | HIGH | BLOCKED | Real Gemini API smoke test not performed; confirm API key, model availability and quota using a safe test request. |
+| B-03 | HIGH | BLOCKED | Auth signup/login/logout/session-refresh E2E requires a dedicated browser test account. |
+| B-04 | HIGH | BLOCKED | Two-user data-isolation test requires two dedicated test accounts. |
+| B-05 | MEDIUM | PASS | Feature-branch Vercel preview is READY at commit `f8f5ea7`. |
+| B-06 | MEDIUM | PASS | CI executed install, TypeScript, 8 unit tests, dependency audit and production build successfully. |
+| B-07 | MEDIUM | NOT_RUN | Lockfile is still missing. Generate and commit package-lock.json before switching CI to `npm ci`. |
+| B-08 | MEDIUM | NEEDS_APPROVAL | Real computer-control/external integrations need product scope, least-privilege credentials and explicit confirmation gates. |
 | B-09 | LOW | NOT_RUN | Android/mobile/accessibility QA requires browser/device test execution. |
+| B-10 | HIGH | NOT_RUN | Authenticated deployed API smoke tests for 429/413, chat persistence and unauthorized access remain outstanding. |
+| B-11 | HIGH | NOT_RUN | Dynamic OWASP/penetration scan has not been executed. |
+| B-12 | MEDIUM | NEEDS_APPROVAL | Production merge/deployment and public-domain protection policy require owner review. |
 
-## Safety notes
+## Verification notes
 
-No production database writes or destructive operations were performed. No secrets were decrypted or included in this report. No changes were made to `main`.
+- Latest verified commit: `f8f5ea799694ce509394696828d68667f1f81f3e`.
+- GitHub Actions run #81 and #82 completed successfully.
+- Vercel preview deployment `dpl_FwZZojfAoMEsFgfVFd2NWzao97ic` is READY.
+- No production data was deleted or reset. Migration 003 only adds a table, index and migration-ledger record.
+- No secrets were decrypted or copied into reports.
+- Draft PR #1 remains unmerged.
