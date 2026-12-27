@@ -1,0 +1,46 @@
+# AETHER Repository Audit
+
+**Audit date:** 2026-12-27  
+**Repository:** `smurari229-ai/AETHER`  
+**Audited ref:** `work/aether-production-hardening-2026-12-27`  
+**Scope:** Static source/configuration review plus read-only Neon and Vercel account inspection. No production data was modified.
+
+## Executive result
+
+**Overall status: NOT_RUN** — this is an initial evidence-backed audit snapshot, not a production sign-off. The codebase contains a Vite/React frontend, Vercel API routes, Neon Managed Auth/JWKS verification, Neon Postgres persistence, and Gemini Interactions API integration. Several production controls and end-to-end checks remain incomplete.
+
+## Verified architecture
+
+- React 19 + Vite 8 + TypeScript; Vercel project framework is Vite.
+- Server API routes exist at `api/jarvis.ts`, `api/agent/run.ts`, `api/chat/history.ts`, `api/health.ts`, and `api/tokens/sync.ts`.
+- Auth verification uses `jose` and configured JWKS in `api/_lib/auth.ts`.
+- Database access uses `pg.Pool` in `api/_lib/db.ts`.
+- Gemini requests are server-side in `api/jarvis.ts` and `api/agent/run.ts`.
+- Neon project `aether-db` has a ready default `main` branch, Postgres 17, and expected AETHER tables.
+- Neon migration ledger contains versions `001` and `002`.
+- Read-only row counts: users 1, conversations 1, messages 1, lessons 0, settings 0, migration records 2.
+- Vercel project `aether` is linked to this GitHub repository. Latest production deployment is READY on `main`; production branch is `main`.
+- Vercel SSO protection is enabled for non-custom deployment URLs; the configured custom domains are not covered by that SSO protection setting.
+
+## Findings
+
+| ID | Severity | Status | Evidence / finding |
+|---|---|---|---|
+| A-01 | HIGH | FAIL | AI endpoints have no visible request rate limiting or durable abuse quota. `api/jarvis.ts`, `api/agent/run.ts`. |
+| A-02 | HIGH | NOT_RUN | Auth JWT verification hard-codes `EdDSA` and derives issuer from URL origin. Must verify actual Neon JWT issuer/algorithm with a real signed session. `api/_lib/auth.ts`. |
+| A-03 | HIGH | NOT_RUN | Signup/login/logout/session refresh and cross-account isolation have not been exercised in a real browser with two test users. `src/components/AuthGate.tsx`, `src/auth.ts`. |
+| A-04 | HIGH | NOT_RUN | Gemini model/key/quota have not been validated by a successful live request. `api/jarvis.ts`, `api/agent/run.ts`. |
+| A-05 | MEDIUM | FAIL | No test script or checked-in automated test suite is present in `package.json`; CI only type-checks and builds. |
+| A-06 | MEDIUM | FAIL | No package lockfile appears in the repository root listing; CI uses `npm install`, reducing reproducibility. |
+| A-07 | MEDIUM | FAIL | Task runner is explicitly planning-only; no arbitrary shell, computer-control, deployment, or external-account execution. `api/agent/run.ts`, `README.md`. |
+| A-08 | MEDIUM | FAIL | Smart-home, biometrics, and local tools are browser simulations, not real device integrations. `README.md`, `api/jarvis.ts`. |
+| A-09 | MEDIUM | NOT_RUN | Mobile/accessibility/browser journey testing not executed. |
+| A-10 | LOW | NOT_RUN | Bundle-size, latency, and query-plan baselines not collected. |
+
+## Safe capability boundary
+
+AETHER is currently an authenticated AI chat/workspace with limited local simulations and a task-planning endpoint. It is **not** a general-purpose autonomous computer operator.
+
+## Verification still required
+
+See `TEST_RESULTS.md`, `SECURITY_AUDIT.md`, `PRODUCTION_READINESS.md`, and `BLOCKED_ITEMS.md`. No tests are marked PASS unless actually executed.
