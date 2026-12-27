@@ -4,7 +4,8 @@ const jwksUrl = process.env.NEON_AUTH_JWKS_URL;
 const authBaseUrl = process.env.NEON_AUTH_BASE_URL;
 
 const jwks = jwksUrl ? createRemoteJWKSet(new URL(jwksUrl)) : null;
-// Neon Auth's issuer is the configured auth base URL, including its path.\nconst issuer = authBaseUrl ? authBaseUrl.replace(/\\/+$/, '') : null;
+// Neon Auth's issuer is the configured auth base URL, including its path.
+const issuer = authBaseUrl ? authBaseUrl.replace(/\/+$/, '') : null;
 
 export type AuthenticatedUser = { id: string };
 
