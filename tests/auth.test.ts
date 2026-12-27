@@ -50,8 +50,8 @@ test('rejects an expired token', async () => {
   await assert.rejects(() => verifyNeonToken(token, jwks, issuer));
 });
 
-test('rejects a token with an invalid subject', async () => {
-  const token = await signedToken({ sub: '' });
+test('rejects a token with an overlong subject', async () => {
+  const token = await signedToken({ sub: 'u'.repeat(201) });
   await assert.rejects(() => verifyNeonToken(token, jwks, issuer));
 });
 
