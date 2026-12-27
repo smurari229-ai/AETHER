@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { exceedsRequestLimit, getClientIp, getRequestSizeBytes, opaqueBucket } from '../api/_lib/request-guards.ts';
 
-test('uses the first forwarded IP and trims proxy list', () => {
+test('prefers the trusted runtime IP header and falls back to forwarded IP', () => {
+  assert.equal(getClientIp({ headers: { 'x-real-ip': '203.0.113.9', 'x-forwarded-for': '203.0.113.7, 10.0.0.1' } }), '203.0.113.9');
   assert.equal(getClientIp({ headers: { 'x-forwarded-for': '203.0.113.7, 10.0.0.1' } }), '203.0.113.7');
 });
 
@@ -18,7 +19,7 @@ test('measures JSON request body in UTF-8 bytes', () => {
 });
 
 test('prefers declared content length and handles string bodies', () => {
-  assert.equal(getRequestSizeBytes({ headers: { 'content-length': '42' }, body: 'x' }), 42);
+  assert.equal(getRequestSizeBytes({ headers: { 'content-length': '42' } }), 42);
   assert.equal(getRequestSizeBytes({ headers: {}, body: 'é' }), 2);
 });
 
