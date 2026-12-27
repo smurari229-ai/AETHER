@@ -49,3 +49,14 @@ No application-code repair has been committed in this pass. Rate limiting, repro
 - `12095e4` Gemini error-code normalization
 - `f54d5f9` history request guard enforcement
 - `358578c` request guard tests correction
+
+
+## Latest verification — 2026-12-27
+
+- Latest code commit: `f8f5ea799694ce509394696828d68667f1f81f3e`.
+- GitHub Actions run #81 (push) and #82 (pull_request): PASS.
+- `npm install`: PASS; `npm run lint`: PASS; `npm test`: PASS (8/8); `npm audit --omit=dev`: PASS (0 vulnerabilities); `npm run build`: PASS.
+- Vercel preview deployment `dpl_FwZZojfAoMEsFgfVFd2NWzao97ic`: READY.
+- Preview runtime error/fatal log query over the last 30 minutes returned no matching logs; this does not substitute for API route smoke tests.
+- No production deployment, merge, or production code change was made. Draft PR #1 remains unmerged.
+- Remaining: lockfile generation, authenticated E2E, two-user isolation, chat persistence E2E, live Gemini, route-level rate-limit tests, mobile QA, and dynamic security scan.
