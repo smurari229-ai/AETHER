@@ -152,7 +152,7 @@ export default async function handler(req: any, res: any) {
   ].join('\\n');
 
   try {
-    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY, httpOptions: { timeout: 30_000 } });
     const currentContent = [
       ...safeAttachments,
       ...(prompt ? [{ type: 'text', text: prompt }] : [{ type: 'text', text: 'Please analyze the attached file and explain its key details.' }]),
@@ -188,13 +188,7 @@ export default async function handler(req: any, res: any) {
       latencyMs: Date.now() - startedAt,
     });
   } catch (error: any) {
-    const status = typeof error?.status === 'number' && error.status >= 400 && error.status < 600 ? error.status : 502;
-    const message = String(error?.message || '');
-    const safeMessage = status === 429
-      ? 'Gemini API quota or rate limit reached. Check your Google AI Studio quota.'
-      : status === 401 || status === 403
-        ? 'Gemini API authentication or permission failed. Check the key and API access in Vercel.'
-        : 'Gemini request failed. Check Vercel Function Logs for the request details.';
-    return jsonError(res, status, safeMessage, 'GEMINI_REQUEST_FAILED');
+    const failure = normalizeGeminiError(error);
+    return jsonError(res, failure.status, failure.message, failure.code);
   }
 }
