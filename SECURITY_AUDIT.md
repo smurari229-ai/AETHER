@@ -36,3 +36,12 @@ No environment-variable secret values were decrypted or copied into this report.
 - Added global response headers: nosniff, frame denial, strict referrer policy, HSTS, and camera/geolocation restrictions. Microphone permission remains available.
 - Added 30-second Gemini timeout and provider-error normalization; no provider error details or credentials are returned to clients.
 - Remaining dynamic OWASP checks, cross-account tests, and mobile tests remain NOT_RUN.
+
+
+## Final Phase 2 verification
+
+- Shared DB rate limiter is deployed to the feature-branch preview and its SQL atomic upsert was smoke-tested against Neon using a synthetic key. The migration is additive; no user data was changed.
+- API unit tests and TypeScript passed in CI; 8/8 unit tests passed. `npm audit --omit=dev` found 0 vulnerabilities.
+- HTTP security headers and request-size guards are configured. Runtime API 429/413 tests remain NOT_RUN.
+- Auth issuer/audience validation follows Neon Managed Auth's documented origin values and EdDSA algorithm. Real user token and cross-account tests remain NOT_RUN.
+- No dynamic OWASP scan was executed. No claim of full penetration-test coverage is made.
