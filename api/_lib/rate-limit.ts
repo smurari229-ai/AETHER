@@ -1,5 +1,5 @@
 import { getAppPool } from './db.js';
-import { getClientIp, opaqueBucket, type RateLimitPolicy } from './request-guards.js';
+import { exceedsRequestLimit, getClientIp, opaqueBucket, type RateLimitPolicy } from './request-guards.js';
 
 type BucketResult = { count: number; window_started_at: Date | string };
 
@@ -78,22 +78,8 @@ export async function enforceRateLimit(
 }
 
 export function enforceBodySize(req: any, res: any, maxBytes: number): boolean {
-  const { exceedsRequestLimit } = requireRequestGuards();
   if (!exceedsRequestLimit(req, maxBytes)) return true;
   res.setHeader('Cache-Control', 'no-store');
   res.status(413).json({ error: 'Request body is too large.', code: 'REQUEST_TOO_LARGE' });
   return false;
-}
-
-function requireRequestGuards() {
-  // Kept as a small function to make the public guard API easy to unit-test.
-  return { exceedsRequestLimit: (req: any, maxBytes: number) => {
-    const length = Number(req.headers?.['content-length']);
-    if (Number.isFinite(length) && length >= 0) return length > maxBytes;
-    if (typeof req.body === 'string') return Buffer.byteLength(req.body, 'utf8') > maxBytes;
-    if (req.body && typeof req.body === 'object') {
-      try { return Buffer.byteLength(JSON.stringify(req.body), 'utf8') > maxBytes; } catch { return true; }
-    }
-    return false;
-  } };
 }
