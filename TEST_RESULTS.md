@@ -1,8 +1,8 @@
 # AETHER Test Results — Phase 2
 
 **Audited ref:** `work/aether-production-hardening-2026-12-27`  
-**Latest verified code commit:** `f8f5ea799694ce509394696828d68667f1f81f3e`  
-**GitHub Actions:** Runs #81 (push) and #82 (pull_request) completed successfully.
+**Latest verified code commit:** `bdabbb5cc3379f9d5d82ce3e716f4b723d946bac`  
+**GitHub Actions:** Runs #91 (push) and #92 (pull_request) completed successfully on `bdabbb5`; the feature-branch Vercel preview is READY on the immediately preceding code commit `f8f5ea7`.
 
 | Check | Status | Evidence |
 |---|---|---|
@@ -11,7 +11,7 @@
 | Unit tests | PASS | `npm test`: 8 tests, 8 pass, 0 fail. |
 | Dependency audit | PASS | `npm audit --omit=dev`: 0 vulnerabilities. |
 | Production build | PASS | `npm run build`: Vite build succeeded. |
-| Vercel feature-branch preview | PASS | Deployment `dpl_FwZZojfAoMEsFgfVFd2NWzao97ic` READY for commit `f8f5ea7`. |
+| Vercel feature-branch preview | PASS | Deployment `dpl_FwZZojfAoMEsFgfVFd2NWzao97ic` READY for commit `f8f5ea7`; latest branch commit `bdabbb5` is docs-only after that deployment. |
 | Neon migration 003 | PASS | Additive migration created rate-limit table and migration ledger version 003. |
 | Rate-limit SQL atomicity smoke test | PASS | Synthetic bucket counter returned 1 then 2; test row cleaned up in same transaction. |
 | Auth signup/login/logout E2E | NOT_RUN | Requires browser session and dedicated test user. |
@@ -27,7 +27,7 @@
 
 - Run #71 failed TypeScript because a literal escaped newline was accidentally inserted in `api/_lib/db.ts`.
 - Run #78 failed TypeScript because `normalizeGeminiError` was not imported in `api/jarvis.ts`.
-- Both defects were corrected. Runs #81 and #82 on the latest code commit completed successfully.
+- Both defects were corrected. Runs #81/#82 on `f8f5ea7` and #91/#92 on `bdabbb5` completed successfully.
 
 ## Build output observation
 
