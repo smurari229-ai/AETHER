@@ -21,6 +21,6 @@ export function extractBearerToken(header: unknown): string | null {
   const value = header.trim();
   if (value.length < 8 || value.slice(0, 7).toLowerCase() !== 'bearer ') return null;
   const token = value.slice(7).trim();
-  if (!token || /\\s/.test(token)) return null;
+  if (!token || [...token].some((character) => character.charCodeAt(0) <= 32 || character.charCodeAt(0) === 127)) return null;
   return token;
 }
