@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { requireUser } from '../_lib/auth.js';
 import { getAppPool, getAppUserId } from '../_lib/db.js';
+import { enforceBodySize, enforceRateLimit } from '../_lib/rate-limit.js';
 
 function sendError(res: any, status: number, error: string, code: string) {
   return res.status(status).json({ error, code });
@@ -18,6 +19,8 @@ export default async function handler(req: any, res: any) {
   res.setHeader('Cache-Control', 'no-store');
   const user = await requireUser(req, res);
   if (!user) return;
+  if (!enforceBodySize(req, res, 256 * 1024)) return;
+  if (!(await enforceRateLimit(req, res, 'chat-history', user.id, { userPerMinute: 30, ipPerMinute: 90 }))) return;
 
   let pool;
   try {

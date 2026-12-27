@@ -2,7 +2,7 @@ name: AETHER CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'work/**']
   pull_request:
     branches: [main]
 
@@ -19,9 +19,13 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
-      - name: Install dependencies
-        run: npm install
+      - name: Clean install from committed lockfile
+        run: npm ci
       - name: Type check
         run: npm run lint
+      - name: Unit tests
+        run: npm test
+      - name: Dependency audit
+        run: npm audit --omit=dev
       - name: Production build
         run: npm run build

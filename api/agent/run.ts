@@ -1,5 +1,7 @@
 import { GoogleGenAI } from '@google/genai';
 import { requireUser } from '../_lib/auth.js';
+import { enforceBodySize, enforceRateLimit } from '../_lib/rate-limit.js';
+import { normalizeGeminiError } from '../_lib/gemini-errors.js';
 
 function getBody(req: any): Record<string, any> {
   if (req.body && typeof req.body === 'object') return req.body;
@@ -15,6 +17,9 @@ export default async function handler(req: any, res: any) {
   const user = await requireUser(req, res);
   if (!user) return;
 
+  if (!enforceBodySize(req, res, 64 * 1024)) return;
+  if (!(await enforceRateLimit(req, res, 'agent-run', user.id, { userPerMinute: 4, ipPerMinute: 20, userPerDay: 12 }))) return;
+
   const body = getBody(req);
   const goal = typeof body.goal === 'string' ? body.goal.trim() : '';
   if (!goal) return res.status(400).json({ error: 'Task goal is required.' });
@@ -22,7 +27,7 @@ export default async function handler(req: any, res: any) {
   if (!process.env.GEMINI_API_KEY) return res.status(503).json({ error: 'GEMINI_API_KEY is not configured.', code: 'MISSING_API_KEY' });
 
   try {
-    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY, httpOptions: { timeout: 30_000 } });
     const startedAt = Date.now();
     const interaction: any = await ai.interactions.create({
       model: process.env.GEMINI_MODEL || 'gemini-helium',
@@ -72,7 +77,8 @@ export default async function handler(req: any, res: any) {
       createdAt: new Date().toISOString(),
       executionMode: 'planning-only',
     });
-  } catch {
-    return res.status(502).json({ error: 'Task planning failed. Check Vercel Function Logs.', code: 'AGENT_PLANNING_FAILED' });
+  } catch (error) {
+    const failure = normalizeGeminiError(error);
+    return res.status(failure.status).json({ error: failure.message, code: failure.code });
   }
 }
